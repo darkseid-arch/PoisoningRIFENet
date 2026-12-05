@@ -1,6 +1,6 @@
 # RIFENet: Robust Invariant Feature Enhancement
 
-Official PyTorch implementation of **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**, Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo, *Remote Sensing*, 2023, 15(12), 3157. [Paper](https://doi.org/10.3390/rs15123157).
+Official PyTorch implementation of **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**, Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo, *Remote Sensing*, 2023, 15(12), 3157.
 
 The model combines a VGG16-style encoder with texture enhancement (T-FEM), structural enhancement (S-FEM), global context enhancement (G-FEM), multi-resolution fusion (MR-FFM), and hierarchical deep supervision.
 
