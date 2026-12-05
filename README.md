@@ -1,10 +1,18 @@
 # RIFENet: Robust Invariant Feature Enhancement
 
-Official PyTorch implementation of **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**, Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo, *Remote Sensing*, 2023, 15(12), 3157.
+Official PyTorch implementation of **RIFENet** for aerial image semantic segmentation against poisoning attacks.
 
-The model combines a VGG16-style encoder with texture enhancement (T-FEM), structural enhancement (S-FEM), global context enhancement (G-FEM), multi-resolution fusion (MR-FFM), and hierarchical deep supervision.
+> Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**. Remote Sensing, 15(12), 3157, 2023. [Paper](https://doi.org/10.3390/rs15123157).
 
-This repository provides the RIFENet model, training and evaluation scripts, inference tools, and data preparation utilities. Read [IMPLEMENTATION.md](IMPLEMENTATION.md) for module details and configuration, and [VALIDATION.md](VALIDATION.md) for software validation. Pretrained weights, dataset split lists, and experiment outputs are not bundled in this release.
+[Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
+
+## Overview
+
+RIFENet combines a VGG16 encoder with texture, structural and global feature enhancement, multi-resolution fusion and hierarchical deep supervision.
+
+## Method
+
+The core modules are T-FEM, S-FEM, G-FEM and MR-FFM. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for module details and configuration.
 
 ## Installation
 
@@ -20,20 +28,7 @@ python -m pytest -q
 
 For CPU-only systems, install PyTorch first with `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`. Install the appropriate PyTorch build for your CUDA environment when using a GPU.
 
-## Quick start with synthetic data
-
-These commands check the software pipeline. Synthetic scores have no scientific interpretation.
-
-```bash
-python prepare_data.py demo --output data/demo --size 64
-python run.py train --train data/demo/train.json --val data/demo/val.json --classes 3 --output runs/demo --epochs 1 --batch-size 2 --base 8 --fusion-channels 8 --window 4 --device cpu
-python run.py evaluate --manifest data/demo/test.json --checkpoint runs/demo/best.pt --output runs/demo/test.json --device cpu
-python run.py predict --image data/demo/test_0.png --checkpoint runs/demo/best.pt --output predictions/test_0.png --tile 32 --overlap 8 --device cpu
-```
-
-`--base 8 --fusion-channels 8` is a reduced smoke-test model. The default model uses VGG16 channel widths `[64,128,256,512,512]` and 256 fusion channels. It is substantially larger.
-
-## Dataset preparation
+## Data Preparation
 
 Each split is an explicit JSON list. Image and mask paths are resolved relative to the manifest file; absolute paths also work.
 
@@ -77,18 +72,7 @@ python run.py train --train data/udd/train.json --val data/udd/val.json --classe
 
 Outputs: `last.pt`, best validation-mIoU `best.pt`, `config.json`, and per-epoch `history.jsonl`. Existing run directories require `--resume`. Use `--no-texture`, `--no-structure`, `--no-global`, and `--no-multires` for component ablations.
 
-## Evaluation and prediction
-
-```bash
-python run.py evaluate --manifest data/udd/test.json --checkpoint runs/udd/best.pt --tile 512 --overlap 64 --output runs/udd/test.json
-python run.py predict --image data/udd/images/example.png --checkpoint runs/udd/best.pt --tile 512 --overlap 64 --output predictions/example.png
-```
-
-Evaluation reports PA, mPA, macro F1, mIoU, per-class IoU and the confusion matrix. Scores are fractions in `[0,1]`; multiply by 100 for percentages. Classes with zero denominators are omitted from that metric's macro average and represented by JSON `null` where applicable. Predictions are numeric class-ID PNGs, not color visualizations. Splice logits use independent sigmoid/BCE during training; inference uses the maximum logit for an exclusive semantic class label. Auxiliary heads use categorical cross entropy.
-
-With `--tile 0`, evaluation uses a whole image. With a positive tile size, overlapping raw logits are averaged. Tiling changes global context and is an engineering option, not the exact whole-image protocol reported in the paper. Image dimensions need not be divisible by 16; whole-image dimensions must be at least 32. Tiled inference pads smaller inputs temporarily.
-
-## Poisoning experiments
+### Poisoning experiments
 
 The paper evaluates six external methods: clean-label, back-gradient, generative, feature selection, transferable clean-label and concealed poisoning, with 30% poisoned training images. Their complete generation procedures are in the cited attack papers. Use **externally generated poison images** with the manifest utilities in this release; attack-generation programs are maintained separately.
 
@@ -106,6 +90,52 @@ Supply replacements for every potentially selected record. The tool checks dimen
 
 Train an independent model on the clean manifest and another on the poisoned training manifest with identical settings. Evaluate both on the **same held-out clean test split** to measure training-time poisoning degradation. Evaluating a clean model only on perturbed test images measures a different threat model. Also report the attack implementation, model knowledge, constraints, poison IDs, seeds and class mapping. Published performance tables are not included as generated results.
 
+## Evaluation
+
+```bash
+python run.py evaluate --manifest data/udd/test.json --checkpoint runs/udd/best.pt --tile 512 --overlap 64 --output runs/udd/test.json
+```
+
+Evaluation reports PA, mPA, macro F1, mIoU, per-class IoU and the confusion matrix. Scores are fractions in `[0,1]`; multiply by 100 for percentages. Classes with zero denominators are omitted from that metric's macro average and represented by JSON `null` where applicable. Predictions are numeric class-ID PNGs, not color visualizations. Splice logits use independent sigmoid/BCE during training; inference uses the maximum logit for an exclusive semantic class label. Auxiliary heads use categorical cross entropy.
+
+With `--tile 0`, evaluation uses a whole image. With a positive tile size, overlapping raw logits are averaged. Tiling changes global context and is an engineering option, not the exact whole-image protocol reported in the paper. Image dimensions need not be divisible by 16; whole-image dimensions must be at least 32. Tiled inference pads smaller inputs temporarily.
+
+## Inference
+
+```bash
+python run.py predict --image data/udd/images/example.png --checkpoint runs/udd/best.pt --tile 512 --overlap 64 --output predictions/example.png
+```
+
+## Repository Structure
+
+| Path | Purpose |
+| --- | --- |
+| `rifenet/` | Model, loss, data and metrics |
+| `run.py` | Training, evaluation and inference |
+| `prepare_data.py` | Demo data and external poison manifest preparation |
+| `tests/` | Automated software checks |
+| `.github/workflows/` | CPU test workflow |
+| `IMPLEMENTATION.md`, `VALIDATION.md` | Module details and recorded validation |
+
+## Validation
+
+These commands check the software pipeline. Synthetic scores have no scientific interpretation.
+
+```bash
+python prepare_data.py demo --output data/demo --size 64
+python run.py train --train data/demo/train.json --val data/demo/val.json --classes 3 --output runs/demo --epochs 1 --batch-size 2 --base 8 --fusion-channels 8 --window 4 --device cpu
+python run.py evaluate --manifest data/demo/test.json --checkpoint runs/demo/best.pt --output runs/demo/test.json --device cpu
+python run.py predict --image data/demo/test_0.png --checkpoint runs/demo/best.pt --output predictions/test_0.png --tile 32 --overlap 8 --device cpu
+```
+
+`--base 8 --fusion-channels 8` is a reduced smoke-test model. The default model uses VGG16 channel widths `[64,128,256,512,512]` and 256 fusion channels. It is substantially larger.
+
+See [VALIDATION.md](VALIDATION.md) for executed checks.
+
+## Reported Results
+
+No new benchmark experiments were run for this documentation update. See the paper for reported experimental results.
+
 ## Citation
 
 ```bibtex
@@ -121,4 +151,6 @@ Train an independent model on the clean manifest and another on the poisoned tra
 }
 ```
 
-Choose an appropriate code license before a public release. The article's publication license does not automatically determine the software license.
+## License
+
+A code license is not included in this release.
