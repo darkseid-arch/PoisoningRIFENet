@@ -2,7 +2,7 @@
 
 Official PyTorch implementation of **RIFENet** for aerial image semantic segmentation against poisoning attacks.
 
-> Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**. Remote Sensing, 15(12), 3157, 2023. [Paper](https://doi.org/10.3390/rs15123157).
+> Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**. Remote Sensing, 15(12), 3157, 2023.
 
 [Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
