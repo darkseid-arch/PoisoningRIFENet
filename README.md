@@ -4,11 +4,25 @@ Official PyTorch implementation of **RIFENet** for aerial image semantic segment
 
 > Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Defending against Poisoning Attacks in Aerial Image Semantic Segmentation with Robust Invariant Feature Enhancement**. Remote Sensing, 15(12), 3157, 2023.
 
-[Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
+[Overview](#overview) | [Demo](#interactive-demo) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
 ## Overview
 
 RIFENet combines a VGG16 encoder with texture, structural and global feature enhancement, multi-resolution fusion and hierarchical deep supervision.
+
+### Interactive demo
+
+Run a synthetic demonstration without datasets or pretrained weights:
+
+```bash
+python demo.py
+```
+
+Open `outputs/demo/index.html` for interactive controls. See [DEMO.md](DEMO.md) for installation, configuration and output details. A ready-made [offline report](demo.html) can be downloaded and opened locally.
+
+![RIFENet synthetic demo preview](demo_preview.png)
+
+This example runs the repository model with synthetic demo settings; it does not report real-data accuracy or robustness.
 
 ## Method
 
